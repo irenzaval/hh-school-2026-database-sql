@@ -37,3 +37,6 @@ CREATE TABLE responses (
     resume_id int not null references resumes(resume_id) on delete cascade,
     created_at timestamp default current_timestamp
 );
+
+ALTER TABLE responses
+add constraint unique_vacancy_resume unique(vacancy_id,resume_id);

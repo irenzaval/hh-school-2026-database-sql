@@ -19,8 +19,8 @@ INSERT INTO specializations (specialization_name) VALUES
  ('Туризм и гостеприимство'),
  ('СМИ и журналистика'),
  ('Консультирование');
-
-INSERT INTO areas (area_name) VALUES 
+ 
+ INSERT INTO areas (area_name) VALUES 
  ('Москва'),
  ('Санкт-Петербург'),
  ('Новосибирская область'),
@@ -121,8 +121,8 @@ INSERT INTO areas (area_name) VALUES
  ('Нефтекамск'),
  ('Октябрьский'),
  ('Димитровград');
-
-INSERT INTO vacancies(
+ 
+ INSERT INTO vacancies(
  title,
  description,
  specialization_id,
@@ -152,8 +152,8 @@ INSERT INTO vacancies(
  ((50000 + (random() * 250000)::int) / 1000 * 1000)::int,
  current_timestamp - (random() * 365 || ' days')::interval
  FROM generate_series(1, 10000) AS n;
-
-INSERT INTO resumes (
+ 
+ INSERT INTO resumes (
  title,
  specialization_id,
  area_id,
@@ -182,11 +182,15 @@ INSERT INTO resumes (
  FROM generate_series(1, 100000) AS n;
 
 INSERT INTO responses (vacancy_id, resume_id, created_at)
-SELECT (random() * 9999 + 1)::int,
-    (random() * 99999 + 1)::int,
-    (
-        SELECT created_at
+SELECT v.vacancy_id,
+    (random() * 99999 + 1)::int AS resume_id,
+    v.created_at +(random() * 60 || 'days')::interval AS response_date
+FROM(
+        SELECT vacancy_id,
+            created_at
         FROM vacancies
-        WHERE vacancy_id = ((random() * 9999 + 1)::int)
-    ) + (random() * 60 || ' days')::interval
-FROM generate_series(1, 200000) AS n ON CONFLICT DO NOTHING;
+            CROSS JOIN generate_series(1, 20)
+        ORDER BY random()
+        LIMIT 200000
+    ) v
+    ON CONFLICT (vacancy_id, resume_id) DO NOTHING;
