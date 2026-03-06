@@ -4,14 +4,8 @@ SELECT a.area_id,
     round(avg(v.compensation_to)::numeric, 2) AS avg_compensation_to,
     round(
         avg(
-            COALESCE(
-                CASE
-                    WHEN v.compensation_from is not null AND v.compensation_to is not null
-                    THEN (v.compensation_from + v.compensation_to) / 2.0
-                END,
-                v.compensation_from,
-                v.compensation_to
-            )
+             (coalesce(v.compensation_to, v.compensation_from) + 
+             coalesce(v.compensation_from, v.compensation_to)) / 2.0
         )::numeric, 2)
       AS avg_compensation_from_and_to
 FROM areas a
